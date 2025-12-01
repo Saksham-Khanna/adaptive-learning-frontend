@@ -1,40 +1,75 @@
 import React from 'react';
-import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 const InstructorDashboard = () => {
-  const { logout } = useAuth(); // ✅ Use logout from context
   const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem('user')) || { name: 'Instructor' };
 
   const handleLogout = () => {
-    localStorage.removeItem('token');     // ✅ Clear token
-    localStorage.removeItem('user');      // ✅ Clear user info
-    logout();                              // ✅ Reset context
-    navigate('/login');                   // ✅ Redirect to login
+    localStorage.removeItem('user');
+    navigate('/login');
   };
+
+  const buttonStyle = (bg) => ({
+    backgroundColor: bg,
+    color: '#fff',
+    border: 'none',
+    padding: '12px 18px',
+    borderRadius: '6px',
+    fontSize: '16px',
+    cursor: 'pointer',
+    transition: '0.3s',
+  });
+
   return (
-    <div style={{ textAlign: 'center', marginTop: '50px' }}>
-      <h2>Welcome, Instructor!</h2>
-      <p>You can manage quizzes and track learner progress here.</p>
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        minHeight: '100vh',
+        background: 'linear-gradient(to right, #f8f9fa, #dde1e7)',
+        fontFamily: 'Segoe UI, sans-serif',
+      }}
+    >
+      <div
+        style={{
+          backgroundColor: '#fff',
+          padding: '40px',
+          borderRadius: '12px',
+          boxShadow: '0 6px 20px rgba(0,0,0,0.1)',
+          textAlign: 'center',
+          width: '90%',
+          maxWidth: '600px',
+        }}
+      >
+        <h2>Welcome, {user.name} 👋</h2>
+        <p>Manage your quizzes and learners here:</p>
 
-      <div style={{ marginTop: '30px' }}>
-        <button disabled style={{ marginRight: '10px' }}>
-          Create Quiz (Coming Soon)
-        </button>
-        <button disabled>
-          View Learner Progress (Coming Soon)
-        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '30px' }}>
+          <button onClick={() => navigate('/instructor/manage')} style={buttonStyle('#007bff')}>
+            🧩 Manage Quizzes
+          </button>
+
+          <button onClick={() => navigate('/instructor/preview')} style={buttonStyle('#17a2b8')}>
+            👀 Preview Quizzes
+          </button>
+
+          <button onClick={() => navigate('/learner/history')} style={buttonStyle('#28a745')}>
+            📊 View Learner Results
+          </button>
+
+          <button onClick={() => navigate('/dashboard')} style={buttonStyle('#ffc107')}>
+            🏠 Back to Dashboard
+          </button>
+
+          <button onClick={handleLogout} style={buttonStyle('#dc3545')}>
+            🚪 Logout
+          </button>
+        </div>
       </div>
-
-      <br /><br />
-      <button onClick={handleLogout}>Logout</button>
-      <button onClick={() => navigate('/instructor/preview')} style={{ marginRight: '10px' }}>
-  Preview Custom Quiz
-</button>
-
     </div>
   );
 };
+
 export default InstructorDashboard;
-
-

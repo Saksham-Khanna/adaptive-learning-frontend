@@ -1,40 +1,82 @@
 import React, { useEffect, useState } from 'react';
+import BackToDashboard from '../components/BackToDashboard';
 
 const PreviewQuiz = () => {
-  const [questions, setQuestions] = useState([]);
+  const [quizzes, setQuizzes] = useState([]);
+  const [selectedQuiz, setSelectedQuiz] = useState(null);
 
   useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem('customQuiz')) || [];
-    setQuestions(stored);
+    fetch('http://localhost:5000/api/quiz')
+      .then(res => res.json())
+      .then(data => setQuizzes(data))
+      .catch(err => console.error('❌ Error fetching quizzes:', err));
   }, []);
+
+  const handleSelectQuiz = async (quizId) => {
+    try {
+      const res = await fetch(`http://localhost:5000/api/quiz/${quizId}`);
+      const data = await res.json();
+      setSelectedQuiz(data);
+    } catch (err) {
+      console.error('❌ Error fetching quiz details:', err);
+    }
+  };
+
   return (
-    <div style={{ padding: '30px', textAlign: 'center' }}>
-      <h2>Preview Custom Quiz</h2>
-      {questions.length === 0 ? (
-        <p>No custom questions found.</p>
+    <div style={{ padding: '40px', fontFamily: 'Poppins, sans-serif' }}>
+      <BackToDashboard />
+      <h2>📋 Quiz Preview</h2>
+
+      {!selectedQuiz ? (
+        <>
+          <h4>Available Quizzes:</h4>
+          {quizzes.length > 0 ? (
+            quizzes.map((quiz) => (
+              <div
+                key={quiz._id}
+                onClick={() => handleSelectQuiz(quiz._id)}
+                style={{
+                  border: '1px solid #ccc',
+                  padding: '15px',
+                  marginBottom: '10px',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  backgroundColor: '#f9f9f9',
+                }}
+              >
+                <strong>{quiz.title}</strong>
+                <p>{quiz.description || 'No description provided.'}</p>
+              </div>
+            ))
+          ) : (
+            <p>No quizzes available yet.</p>
+          )}
+        </>
       ) : (
-        <div style={{ textAlign: 'left', maxWidth: '800px', margin: 'auto' }}>
-          {questions.map((q, i) => (
-            <div key={q.id} style={{ marginBottom: '20px' }}>
-              <strong>Q{i + 1} ({q.type}):</strong> {q.question}
-              {q.type === 'mcq' && (
-                <ul>
-                  {q.options.map((opt, j) => (
-                    <li key={j}>{opt}</li>
-                  ))}
-                </ul>
-              )}
-              {q.type === 'fill' && <p><em>Answer:</em> {q.answer}</p>}
-              {q.type === 'short' && <p><em>Answer:</em> {q.answer}</p>}
-              {q.type === 'match' && (
-                <ul>
-                  {Object.entries(q.pairs).map(([left, right], j) => (
-                    <li key={j}>{left} → {right}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
+        <div>
+          <h3>{selectedQuiz.title}</h3>
+          <p><strong>Topic:</strong> {selectedQuiz.topic}</p>
+          <ul>
+            {selectedQuiz.questions.map((q, i) => (
+              <li key={i}>
+                <strong>Q{i + 1}:</strong> {q.question}
+              </li>
+            ))}
+          </ul>
+          <button
+            onClick={() => setSelectedQuiz(null)}
+            style={{
+              marginTop: '15px',
+              backgroundColor: '#007bff',
+              color: '#fff',
+              border: 'none',
+              padding: '8px 16px',
+              borderRadius: '6px',
+              cursor: 'pointer',
+            }}
+          >
+            Back to List
+          </button>
         </div>
       )}
     </div>
@@ -42,6 +84,3 @@ const PreviewQuiz = () => {
 };
 
 export default PreviewQuiz;
-
-
-
